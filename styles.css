@@ -1,0 +1,254 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+.app-header {
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #ffcc00, #ff8844);
+  color: #1f2933;
+  text-align: center;
+  font-weight: bold;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.tab-nav {
+  display: flex;
+  border-bottom: 1px solid #e5e7eb;
+  background-color: #ffffff;
+}
+
+.tab-button {
+  flex: 1;
+  padding: 10px 0;
+  border: none;
+  background: none;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.tab-button.active {
+  border-bottom: 3px solid #f97316;
+  font-weight: 600;
+  color: #f97316;
+}
+
+main {
+  padding: 10px 12px 64px;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.camera-container {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  background-color: #000;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#camera-preview {
+  width: 100%;
+  height: auto;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.controls {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.controls button {
+  flex: 1;
+  max-width: 160px;
+  padding: 10px 0;
+  border-radius: 999px;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#btn-start-camera {
+  background-color: #10b981;
+  color: #ffffff;
+}
+
+#btn-capture {
+  background-color: #f97316;
+  color: #ffffff;
+}
+
+#btn-capture:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hint {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #6b7280;
+  text-align: center;
+}
+
+/* 卡片資訊樣式 */
+.card-info {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+}
+
+.card-info.empty {
+  text-align: center;
+  color: #6b7280;
+}
+
+.card-header {
+  display: flex;
+  gap: 12px;
+}
+
+.card-image {
+  width: 96px;
+  height: 136px;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: #e5e7eb;
+}
+
+.card-details {
+  flex: 1;
+  font-size: 14px;
+}
+
+.card-details h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.card-meta {
+  margin: 4px 0;
+  color: #4b5563;
+}
+
+.card-price {
+  margin-top: 6px;
+  font-weight: 600;
+  color: #10b981;
+}
+
+.card-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.card-actions button {
+  flex: 1;
+  padding: 8px 0;
+  border-radius: 999px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background-color: #3b82f6;
+  color: #ffffff;
+}
+
+.btn-secondary {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+/* 收藏列表 */
+.collection-summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background-color: #e5f3ff;
+  border-radius: 999px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.collection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.collection-item {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.collection-item img {
+  width: 56px;
+  height: 80px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.collection-item-main {
+  flex: 1;
+}
+
+.collection-item-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.collection-item-meta {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.collection-item-price {
+  font-size: 13px;
+  color: #10b981;
+  font-weight: 600;
+}
+
+.app-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 12px;
+  font-size: 11px;
+  text-align: center;
+  background-color: rgba(249, 250, 251, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid #e5e7eb;
+}

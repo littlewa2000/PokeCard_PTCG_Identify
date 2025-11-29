@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>寶可夢卡牌掃描器</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.json" />
+  <!-- iOS 加到主畫面需要這些 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>寶可夢卡牌掃描器</h1>
+  </header>
+
+  <nav class="tab-nav">
+    <button class="tab-button active" data-tab="scan">掃描</button>
+    <button class="tab-button" data-tab="result">結果</button>
+    <button class="tab-button" data-tab="collection">收藏</button>
+  </nav>
+
+  <main>
+    <!-- 掃描頁 -->
+    <section id="tab-scan" class="tab-panel active">
+      <div class="camera-container">
+        <video id="camera-preview" autoplay playsinline></video>
+        <canvas id="capture-canvas" class="hidden"></canvas>
+      </div>
+      <div class="controls">
+        <button id="btn-start-camera">開啟相機</button>
+        <button id="btn-capture" disabled>拍照辨識</button>
+      </div>
+      <p class="hint">
+        提示：請讓卡牌填滿畫面中間，保持光線充足，再按「拍照辨識」。
+      </p>
+    </section>
+
+    <!-- 結果頁 -->
+    <section id="tab-result" class="tab-panel">
+      <div id="result-container" class="card-info empty">
+        <p>目前沒有掃描結果。</p>
+      </div>
+    </section>
+
+    <!-- 收藏頁 -->
+    <section id="tab-collection" class="tab-panel">
+      <div id="collection-summary" class="collection-summary">
+        <span>總張數：<span id="collection-count">0</span></span>
+        <span>估計總價值：<span id="collection-total-price">0</span></span>
+      </div>
+      <div id="collection-list" class="collection-list">
+        <p>尚未加入任何收藏。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <small>Demo v1 · 可部署到 GitHub Pages · 僅示範流程，價格與辨識為模擬資料</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
