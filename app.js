@@ -24,7 +24,7 @@ const captureBtn = document.getElementById("btn-capture");
 
 let currentStream = null;
 let lastRecognizedCard = null;
-let lastCapturedImageUrl = null; // ★ 新增：記住剛剛拍的照片預覽
+let lastCapturedImageUrl = null; // 記住剛剛拍的照片預覽
 
 startCameraBtn.addEventListener("click", async () => {
   try {
@@ -69,26 +69,24 @@ captureBtn.addEventListener("click", async () => {
   // 做出一個 dataURL 給前端預覽用
   lastCapturedImageUrl = canvasEl.toDataURL("image/jpeg", 0.9);
 
-  // 轉成 Blob 上傳（或給未來的辨識 API 用）
+  // 轉成 Blob（未來可以丟給真正的辨識 API）
   canvasEl.toBlob(async (blob) => {
     if (!blob) {
       alert("擷取影像失敗，請再試一次。");
       return;
     }
 
-    // 這裡呼叫「卡牌辨識 API」
-    // 目前用假的辨識函式模擬：
     showLoadingResult();
     try {
+      // 目前：不做自動辨識，只是建立一個「空的卡片資料」
       const card = await mockRecognizeCard(blob, lastCapturedImageUrl);
       lastRecognizedCard = card;
       renderResult(card);
-      // 自動切換到結果 tab
       switchToTab("result");
     } catch (e) {
       console.error(e);
-      alert("辨識失敗，請稍後再試。");
-      renderEmptyResult("辨識失敗，請再拍一次。");
+      alert("處理失敗，請稍後再試。");
+      renderEmptyResult("處理失敗，請再拍一次。");
     }
   }, "image/jpeg", 0.9);
 });
@@ -102,40 +100,32 @@ function switchToTab(tabName) {
   });
 }
 
-// ====== 假卡牌辨識函式（之後你可以改成真的 API 呼叫） ======
+// ====== 模擬「建立一筆卡片資料」，目前不做自動辨識 ======
 async function mockRecognizeCard(imageBlob, previewUrl) {
-  // 模擬等待 API 回應
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  // 模擬等待
+  await new Promise((resolve) => setTimeout(resolve, 500));
 
-  // 這裡回傳一張假卡（例如 Charizard ex）
-  // 未來你可以改成：
-  // const formData = new FormData();
-  // formData.append("image", imageBlob);
-  // const res = await fetch("https://your-recognition-api.example.com/recognize", { method: "POST", body: formData });
-  // const data = await res.json();
-  // return data.card;
-
+  // 目前不做自動辨識，只是給一個空的卡片資訊，讓使用者手動填寫
   return {
-    id: "demo-charizard-ex",
-    name: "Charizard ex",
-    setName: "Obsidian Flames",
-    number: "125/197",
-    rarity: "Ultra Rare",
-    // ★ 這裡：如果有預覽圖，就用你剛剛拍的；沒有才用 sample 卡圖
+    id: `local-${Date.now()}`,
+    name: "",
+    setName: "",
+    number: "",
+    rarity: "",
     imageUrl: previewUrl || "assets/sample-card.png",
-    marketPrice: 25.5, // demo 價格
-    currency: "USD",
-    tcgApiUrl: "https://example.com/card/charizard-ex"
+    marketPrice: null,
+    currency: "TWD",
+    tcgApiUrl: ""
   };
 }
 
-// ====== 結果畫面渲染 ======
+// ====== 結果畫面渲染（改成可以編輯卡片資訊） ======
 const resultContainer = document.getElementById("result-container");
 
 function showLoadingResult() {
   resultContainer.classList.remove("empty");
   resultContainer.innerHTML = `
-    <p>卡牌辨識中，請稍候...</p>
+    <p>卡片處理中，請稍候...</p>
   `;
 }
 
@@ -153,50 +143,88 @@ function renderResult(card) {
   resultContainer.classList.remove("empty");
   resultContainer.innerHTML = `
     <div class="card-header">
-      <img class="card-image" src="${card.imageUrl || ""}" alt="${card.name}" />
+      <img class="card-image" src="${card.imageUrl || ""}" alt="${card.name || "card"}" />
       <div class="card-details">
-        <h2>${card.name}</h2>
-        <div class="card-meta">系列：${card.setName || "未知"}</div>
-        <div class="card-meta">編號：${card.number || "-"}</div>
-        <div class="card-meta">稀有度：${card.rarity || "-"}</div>
-        <div class="card-price">
-          估計價格：${formatPrice(card.marketPrice, card.currency)}
+        <h2>編輯卡片資訊</h2>
+        <div class="card-meta" style="font-size:13px;color:#6b7280;">
+          目前尚未串接自動辨識，請依照卡面手動輸入卡片資料。
         </div>
-        <div class="card-meta" style="margin-top:6px;color:#9ca3af;">
-          ※ 目前為 Demo：顯示的是你剛剛拍的照片＋假卡片資訊。
+        <div class="card-meta">
+          <label>卡片名稱：<br>
+            <input id="input-card-name" type="text" placeholder="例如：皮卡丘 V" style="width:100%;padding:4px;margin-top:2px;">
+          </label>
+        </div>
+        <div class="card-meta">
+          <label>系列 / 擴充包：<br>
+            <input id="input-card-set" type="text" placeholder="例如：SV1a 強化擴充包 朱&紫" style="width:100%;padding:4px;margin-top:2px;">
+          </label>
+        </div>
+        <div class="card-meta">
+          <label>卡號（編號）：<br>
+            <input id="input-card-number" type="text" placeholder="例如：001/100" style="width:100%;padding:4px;margin-top:2px;">
+          </label>
+        </div>
+        <div class="card-meta">
+          <label>稀有度：<br>
+            <input id="input-card-rarity" type="text" placeholder="例如：R、RR、SAR..." style="width:100%;padding:4px;margin-top:2px;">
+          </label>
+        </div>
+        <div class="card-meta">
+          <label>估計價格（可填 TWD）：<br>
+            <input id="input-card-price" type="number" step="0.01" min="0" placeholder="例如：150" style="width:100%;padding:4px;margin-top:2px;">
+          </label>
         </div>
       </div>
     </div>
     <div class="card-actions">
-      <button class="btn-primary" id="btn-add-to-collection">加入收藏</button>
-      ${
-        card.tcgApiUrl
-          ? `<button class="btn-secondary" id="btn-open-link">查看詳情</button>`
-          : ""
-      }
+      <button class="btn-primary" id="btn-save-card">儲存到收藏</button>
     </div>
   `;
 
-  const addBtn = document.getElementById("btn-add-to-collection");
-  addBtn.addEventListener("click", () => {
-    addCardToCollection(card);
-    alert("已加入收藏！");
+  const btnSave = document.getElementById("btn-save-card");
+  const nameInput = document.getElementById("input-card-name");
+  const setInput = document.getElementById("input-card-set");
+  const numberInput = document.getElementById("input-card-number");
+  const rarityInput = document.getElementById("input-card-rarity");
+  const priceInput = document.getElementById("input-card-price");
+
+  btnSave.addEventListener("click", () => {
+    const name = nameInput.value.trim();
+    if (!name) {
+      alert("請至少填寫卡片名稱。");
+      return;
+    }
+
+    const setName = setInput.value.trim();
+    const number = numberInput.value.trim();
+    const rarity = rarityInput.value.trim();
+    const priceStr = priceInput.value.trim();
+    const price = priceStr ? Number(priceStr) : null;
+
+    const filledCard = {
+      ...card,
+      name,
+      setName,
+      number,
+      rarity,
+      marketPrice: isNaN(price) ? null : price,
+      currency: "TWD"
+    };
+
+    addCardToCollection(filledCard);
+    alert("已儲存到收藏！");
     renderCollection();
     switchToTab("collection");
   });
-
-  const linkBtn = document.getElementById("btn-open-link");
-  if (linkBtn && card.tcgApiUrl) {
-    linkBtn.addEventListener("click", () => {
-      window.open(card.tcgApiUrl, "_blank");
-    });
-  }
 }
 
+// ====== 價格格式 ======
 function formatPrice(price, currency) {
   if (price == null) return "未知";
-  const symbol = currency === "USD" ? "$" : "";
-  return symbol + price.toFixed(2) + (currency && currency !== "USD" ? ` ${currency}` : "");
+  let symbol = "";
+  if (currency === "USD") symbol = "$";
+  if (currency === "TWD") symbol = "NT$";
+  return symbol + price.toFixed(2) + (currency && currency !== "TWD" && currency !== "USD" ? ` ${currency}` : "");
 }
 
 // ====== 收藏功能（localStorage） ======
@@ -223,20 +251,11 @@ function saveCollection(list) {
 
 function addCardToCollection(card) {
   const list = loadCollection();
-  // 看看是否已存在（用 id + number + setName 做簡單判斷）
-  const exists = list.some(
-    (c) =>
-      c.id === card.id &&
-      c.number === card.number &&
-      c.setName === card.setName
-  );
-  if (!exists) {
-    list.push({
-      ...card,
-      addedAt: Date.now()
-    });
-    saveCollection(list);
-  }
+  list.push({
+    ...card,
+    addedAt: Date.now()
+  });
+  saveCollection(list);
 }
 
 // ====== 收藏畫面渲染 ======
@@ -271,11 +290,11 @@ function renderCollection() {
       const div = document.createElement("div");
       div.className = "collection-item";
       div.innerHTML = `
-        <img src="${card.imageUrl || ""}" alt="${card.name}" />
+        <img src="${card.imageUrl || ""}" alt="${card.name || "card"}" />
         <div class="collection-item-main">
-          <div class="collection-item-title">${card.name}</div>
+          <div class="collection-item-title">${card.name || "(未命名卡片)"}</div>
           <div class="collection-item-meta">
-            系列：${card.setName || "-"} · 編號：${card.number || "-"}
+            系列：${card.setName || "-"} · 編號：${card.number || "-"} · 稀有度：${card.rarity || "-"}
           </div>
           <div class="collection-item-price">
             估計價格：${formatPrice(card.marketPrice, card.currency)}
