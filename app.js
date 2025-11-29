@@ -24,6 +24,7 @@ const captureBtn = document.getElementById("btn-capture");
 
 let currentStream = null;
 let lastRecognizedCard = null;
+let lastCapturedImageUrl = null; // ★ 新增：記住剛剛拍的照片預覽
 
 startCameraBtn.addEventListener("click", async () => {
   try {
@@ -65,7 +66,10 @@ captureBtn.addEventListener("click", async () => {
   const ctx = canvasEl.getContext("2d");
   ctx.drawImage(videoEl, 0, 0, w, h);
 
-  // 轉成 Blob 上傳（或 base64）
+  // 做出一個 dataURL 給前端預覽用
+  lastCapturedImageUrl = canvasEl.toDataURL("image/jpeg", 0.9);
+
+  // 轉成 Blob 上傳（或給未來的辨識 API 用）
   canvasEl.toBlob(async (blob) => {
     if (!blob) {
       alert("擷取影像失敗，請再試一次。");
@@ -76,7 +80,7 @@ captureBtn.addEventListener("click", async () => {
     // 目前用假的辨識函式模擬：
     showLoadingResult();
     try {
-      const card = await mockRecognizeCard(blob);
+      const card = await mockRecognizeCard(blob, lastCapturedImageUrl);
       lastRecognizedCard = card;
       renderResult(card);
       // 自動切換到結果 tab
@@ -99,9 +103,17 @@ function switchToTab(tabName) {
 }
 
 // ====== 假卡牌辨識函式（之後你可以改成真的 API 呼叫） ======
-async function mockRecognizeCard(imageBlob) {
+async function mockRecognizeCard(imageBlob, previewUrl) {
   // 模擬等待 API 回應
   await new Promise((resolve) => setTimeout(resolve, 800));
+
+  // 這裡回傳一張假卡（例如 Charizard ex）
+  // 未來你可以改成：
+  // const formData = new FormData();
+  // formData.append("image", imageBlob);
+  // const res = await fetch("https://your-recognition-api.example.com/recognize", { method: "POST", body: formData });
+  // const data = await res.json();
+  // return data.card;
 
   return {
     id: "demo-charizard-ex",
@@ -109,8 +121,9 @@ async function mockRecognizeCard(imageBlob) {
     setName: "Obsidian Flames",
     number: "125/197",
     rarity: "Ultra Rare",
-    imageUrl: "assets/sample-card.png",
-    marketPrice: 25.5,
+    // ★ 這裡：如果有預覽圖，就用你剛剛拍的；沒有才用 sample 卡圖
+    imageUrl: previewUrl || "assets/sample-card.png",
+    marketPrice: 25.5, // demo 價格
     currency: "USD",
     tcgApiUrl: "https://example.com/card/charizard-ex"
   };
@@ -148,6 +161,9 @@ function renderResult(card) {
         <div class="card-meta">稀有度：${card.rarity || "-"}</div>
         <div class="card-price">
           估計價格：${formatPrice(card.marketPrice, card.currency)}
+        </div>
+        <div class="card-meta" style="margin-top:6px;color:#9ca3af;">
+          ※ 目前為 Demo：顯示的是你剛剛拍的照片＋假卡片資訊。
         </div>
       </div>
     </div>
@@ -207,6 +223,7 @@ function saveCollection(list) {
 
 function addCardToCollection(card) {
   const list = loadCollection();
+  // 看看是否已存在（用 id + number + setName 做簡單判斷）
   const exists = list.some(
     (c) =>
       c.id === card.id &&
